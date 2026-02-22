@@ -1,0 +1,35 @@
+version: 1
+
+project:
+  name: org.t3gemstone.gem-imager
+  version: 1.0.7
+
+build:
+  cmake:
+    source_dir: src/
+    # You should also set your Qt6_ROOT here, like so:
+    extra_variables:
+    - Qt6_ROOT=/home/cetin/Qt/6.7.3/gcc_64
+    environment:
+      BUILD_TYPE: MinSizeRel
+
+appimage:
+  linuxdeploy:
+    plugins:
+      - qt
+    raw_environment:
+      QML_SOURCES_PATHS: "\"$PROJECT_ROOT\"/src/qmlcomponents/"
+    extra_args: --exclude-library "libwayland-*"
+    # DFU functionality is now built into the application
+    # No need to bundle external dfu-util binary
+    environment:
+      # Disable Wayland back-end until the dependency problem gets resolved.
+      # Essentially, importing libqwayland-generic causes the AppImage dependency walker
+      # to find libwayland-client from the build OS, and include that in the AppImage.
+      # This is deleterious - because the the runtime OS graphics stack also depends on that
+      # library to create native window types. With no strong ABI versioning on that library,
+      # you wind up with exotic symbol resolution failures at runtime.
+      # See-Also: 
+      # EXTRA_PLATFORM_PLUGINS: "libqwayland-egl.so;libqwayland-generic.so"
+      # EXTRA_QT_PLUGINS: "waylandcompositor"
+      QMAKE: "/home/cetin/Qt/6.7.3/gcc_64/bin/qmake"
